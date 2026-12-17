@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kiber Gigiyena Testi</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070d19;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 50%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+        .option-btn {
+            transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #38bdf8;
+            background-color: rgba(56, 189, 248, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .pulse-ring {
+            animation: pulseRing 1s ease-in-out infinite;
+        }
+        .timer-bar {
+            transition: width 1s linear, background-color 0.3s ease;
+        }
+        .warning-bar {
+            transition: width 1s linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col items-center justify-center p-4">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span id="toastMessage">Xabar</span>
+        </div>
+    </div>
+
+    <!-- Centered Main Wrapper -->
+    <main class="w-full flex flex-col items-center justify-center">
+        <div class="w-full max-w-lg mx-auto transition-all duration-300" id="app-container">
+
+            <!-- Top Bar with Admin Panel Button -->
+            <div class="w-full flex items-center justify-end mb-3">
+                <button
+                    type="button"
+                    onclick="openAdminLogin()"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-cyan-400 text-xs font-semibold transition shadow-sm"
+                >
+                    <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                    <span>Admin Panel</span>
+                </button>
+            </div>
+
+            <!-- 1. SCREEN: REGISTRATION -->
+            <section id="screen-start" class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl animate-fade-in w-full">
+                <div class="text-center mb-7">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-cyan-500/25">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+                        Kiber Gigiyena Testi
+                    </h1>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Test 3 ta bosqichdan ketma-ket o‘tadi:
+                    </p>
+                    <div class="flex items-center justify-center gap-2 mt-3 text-xs font-semibold flex-wrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Easy • 10s</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30">Medium • 15s</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30">Hard • 20s</span>
+                    </div>
+                </div>
+
+                <form onsubmit="handleStartSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="fullNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            Ism va Familiya <span class="text-rose-400">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="fullNameInput"
+                            placeholder="Masalan: Azizbek Karimov"
+                            autocomplete="name"
+                            class="w-full px-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition"
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition"
+                    >
+                        <span>Testni boshlash</span>
+                        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-cyan-400"></i>
+                        <span id="totalQuestionsLabel">Jami: 15 ta savol</span>
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4 text-cyan-400"></i>
+                        Natija botga yuboriladi
+                    </span>
+                </div>
+            </section>
+
+            <!-- 2. SCREEN: QUIZ -->
+            <section id="screen-quiz" class="hidden glass-card rounded-3xl p-5 sm:p-7 shadow-2xl animate-fade-in w-full">
+                <!-- Top Info Bar -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="stageBadge" class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
+                        EASY
+                    </span>
+                    <span id="progressText" class="text-xs sm:text-sm font-semibold text-slate-300">
+                        Savol 1 / 15
+                    </span>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">
+                        <i data-lucide="timer" class="w-4 h-4 text-cyan-400" id="timerIcon"></i>
+                        <span id="timerText" class="font-mono font-bold text-sm text-white">10s</span>
+                    </div>
+                </div>
+
+                <!-- Overall Progress Bar -->
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2">
+                    <div id="overallProgressBar" class="h-full bg-cyan-500/80 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+
+                <!-- Countdown Timer Bar -->
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div id="timerBar" class="timer-bar h-full bg-emerald-400 rounded-full" style="width: 100%;"></div>
+                </div>
+
+                <!-- Question Text -->
+                <h2 id="questionText" class="text-base sm:text-lg font-bold text-white leading-relaxed mb-5">
+                    Savol matni yuklanmoqda...
+                </h2>
+
+                <!-- Answer Options -->
+                <div id="optionsContainer" class="space-y-2.5"></div>
+
+                <!-- Brief Feedback Banner -->
+                <div id="feedbackBanner" class="hidden mt-4 p-3 rounded-xl border text-sm font-semibold flex items-center gap-2.5">
+                    <i id="feedbackIcon" data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="feedbackText"></span>
+                </div>
+            </section>
+
+            <!-- 3. SCREEN: 5-SECOND STAGE TRANSITION WARNING -->
+            <section id="screen-warning" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center animate-fade-in border-amber-500/40 w-full">
+                <div class="relative w-24 h-24 mx-auto mb-5 flex items-center justify-center">
+                    <div id="warningRing" class="pulse-ring absolute inset-0 rounded-full border-4 border-amber-500/40 bg-amber-500/10"></div>
+                    <span id="warningCountdown" class="relative font-mono text-5xl font-extrabold text-white">5</span>
+                </div>
+
+                <span id="warningBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-3">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                    Yangi bosqich
+                </span>
+
+                <h2 id="warningTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-2">
+                    Diqqat! O‘rtacha (Medium) bo‘limga o‘tmoqdasiz.
+                </h2>
+                <p id="warningDesc" class="text-sm sm:text-base text-slate-300 mb-6">
+                    Har bir savolga <span class="font-bold text-amber-400">15 soniya</span> vaqt beriladi.
+                </p>
+
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="warningProgressBar" class="warning-bar h-full bg-amber-400 rounded-full" style="width: 100%;"></div>
+                </div>
+                <p class="text-xs text-slate-500 mt-3">Test avtomatik ravishda davom etadi...</p>
+            </section>
+
+            <!-- 4. SCREEN: FINISH & SUMMARY -->
+            <section id="screen-finish" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center animate-fade-in w-full">
+                <div id="resultIconWrap" class="w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="trophy" class="w-10 h-10"></i>
+                </div>
+
+                <h2 class="text-2xl font-extrabold text-white mb-1">Test yakunlandi!</h2>
+                <p id="finishName" class="text-sm font-medium text-cyan-400 mb-5">-</p>
+
+                <!-- Main Score -->
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <p class="text-xs text-slate-400 mb-1">Umumiy natija</p>
+                        <p id="finishScore" class="text-2xl font-extrabold text-white">0 / 15</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <p class="text-xs text-slate-400 mb-1">Foiz ko‘rsatkichi</p>
+                        <p id="finishPercent" class="text-2xl font-extrabold text-emerald-400">0%</p>
+                    </div>
+                </div>
+
+                <!-- Per-stage breakdown -->
+                <div class="grid grid-cols-3 gap-2.5 mb-6">
+                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                        <p class="text-[11px] font-bold uppercase text-emerald-400 mb-0.5">Easy</p>
+                        <p id="breakdownEasy" class="text-sm font-bold text-white">0 / 5</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                        <p class="text-[11px] font-bold uppercase text-amber-400 mb-0.5">Medium</p>
+                        <p id="breakdownMedium" class="text-sm font-bold text-white">0 / 5</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25">
+                        <p class="text-[11px] font-bold uppercase text-rose-400 mb-0.5">Hard</p>
+                        <p id="breakdownHard" class="text-sm font-bold text-white">0 / 5</p>
+                    </div>
+                </div>
+
+                <!-- Status Banner -->
+                <div id="sendStatusBox" class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 mb-5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                    <span id="sendStatusText">Natijangiz botga (adminga) yuborildi!</span>
+                </div>
+
+                <button
+                    onclick="closeWebApp()"
+                    class="w-full py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm transition"
+                >
+                    Yopish
+                </button>
+            </section>
+
+            <!-- 5. SCREEN: ADMIN LOGIN -->
+            <section id="screen-admin-login" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-2xl animate-fade-in w-full">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="lock" class="w-7 h-7 text-cyan-400"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1">Admin Panel</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Natijalar va savollarni boshqarish uchun kiring</p>
+                </div>
+
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="adminLoginInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Login
+                        </label>
+                        <input
+                            type="text"
+                            id="adminLoginInput"
+                            placeholder="admin"
+                            autocomplete="username"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition"
+                        >
+                    </div>
+                    <div>
+                        <label for="adminPasswordInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Parol
+                        </label>
+                        <input
+                            type="password"
+                            id="adminPasswordInput"
+                            placeholder="•••••"
+                            autocomplete="current-password"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition"
+                        >
+                    </div>
+
+                    <div id="adminLoginError" class="hidden p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span>Login yoki parol noto‘g‘ri!</span>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <button
+                            type="button"
+                            onclick="backToStart()"
+                            class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm transition"
+                        >
+                            Orqaga
+                        </button>
+                        <button
+                            type="submit"
+                            class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 transition"
+                        >
+                            Kirish
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 6. SCREEN: ADMIN DASHBOARD -->
+            <section id="screen-admin-panel" class="hidden glass-card rounded-3xl p-5 sm:p-7 shadow-2xl animate-fade-in w-full">
+                <!-- Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="layout-dashboard" class="w-5 h-5 text-cyan-400"></i>
+                            Admin Dashboard
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Natijalar jadvali va savollar boshqaruvi</p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="backToStart()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition"
+                    >
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Chiqish</span>
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex items-center gap-2 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 mb-6">
+                    <button
+                        type="button"
+                        id="tabBtnResults"
+                        onclick="switchAdminTab('results')"
+                        class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
+                    >
+                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                        <span>Natijalar</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="tabBtnQuestions"
+                        onclick="switchAdminTab('questions')"
+                        class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white border border-transparent"
+                    >
+                        <i data-lucide="file-question" class="w-4 h-4"></i>
+                        <span>Savollar boshqaruvi</span>
+                    </button>
+                </div>
+
+                <!-- TAB 1: RESULTS -->
+                <div id="adminTabResults">
+                    <!-- Summary Stats -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                Jami ishtirokchilar
+                            </p>
+                            <p id="statTotalUsers" class="text-2xl font-extrabold text-white">0</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-amber-400"></i>
+                                O‘rtacha natija
+                            </p>
+                            <p id="statAvgPercent" class="text-2xl font-extrabold text-amber-400">0%</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <p class="text-xs text-slate-400 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                Eng yuqori ball
+                            </p>
+                            <p id="statMaxScore" class="text-2xl font-extrabold text-emerald-400">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+                        <button
+                            type="button"
+                            onclick="exportResultsCSV()"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/20 transition"
+                        >
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Excel (CSV) yuklab olish</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="showClearConfirm()"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-bold transition"
+                        >
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>Natijalarni tozalash</span>
+                        </button>
+                    </div>
+
+                    <!-- Inline Confirmation Box -->
+                    <div id="clearConfirmBox" class="hidden mb-4 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/40 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-xs sm:text-sm font-medium text-rose-200">
+                            Barcha saqlangan natijalarni o‘chirishni tasdiqlaysizmi?
+                        </p>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onclick="hideClearConfirm()"
+                                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
+                            >
+                                Bekor qilish
+                            </button>
+                            <button
+                                type="button"
+                                onclick="clearAllResults()"
+                                class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition"
+                            >
+                                Ha, o‘chirish
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
+                                    <th class="py-3 px-3 font-semibold">#</th>
+                                    <th class="py-3 px-3 font-semibold">Ism Familiya</th>
+                                    <th class="py-3 px-3 font-semibold text-center text-emerald-400">Easy</th>
+                                    <th class="py-3 px-3 font-semibold text-center text-amber-400">Med</th>
+                                    <th class="py-3 px-3 font-semibold text-center text-rose-400">Hard</th>
+                                    <th class="py-3 px-3 font-semibold text-center">Jami</th>
+                                    <th class="py-3 px-3 font-semibold text-center">Foiz</th>
+                                    <th class="py-3 px-3 font-semibold whitespace-nowrap">Sana / Vaqt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminResultsBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: QUESTION MANAGER -->
+                <div id="adminTabQuestions" class="hidden space-y-6">
+                    <!-- Import / Export JSON Buttons -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">JSON orqali import / eksport</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Savollar bazasini fayldan yuklang yoki zaxiralab oling</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="handleImportQuestionsJSON(event)">
+                            <button
+                                type="button"
+                                onclick="document.getElementById('jsonImportInput').click()"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition"
+                            >
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                <span>JSON yuklash</span>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="exportQuestionsJSON()"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition"
+                            >
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>JSON eksport</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Add New Question Form -->
+                    <form onsubmit="handleAddQuestion(event)" class="p-4 sm:p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-4">
+                        <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+                            Yangi savol qo‘shish
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label for="qLevelSelect" class="block text-xs font-semibold text-slate-400 mb-1.5">Daraja</label>
+                                <select id="qLevelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500">
+                                    <option value="easy">Easy (10s)</option>
+                                    <option value="medium">Medium (15s)</option>
+                                    <option value="hard">Hard (20s)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="qTextInput" class="block text-xs font-semibold text-slate-400 mb-1.5">Savol matni</label>
+                                <input
+                                    type="text"
+                                    id="qTextInput"
+                                    placeholder="Masalan: Kuchli parol qanday bo‘lishi kerak?"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="opt0Input" class="block text-xs font-semibold text-slate-400 mb-1">A variant</label>
+                                <input type="text" id="opt0Input" placeholder="1-variant" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label for="opt1Input" class="block text-xs font-semibold text-slate-400 mb-1">B variant</label>
+                                <input type="text" id="opt1Input" placeholder="2-variant" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label for="opt2Input" class="block text-xs font-semibold text-slate-400 mb-1">C variant</label>
+                                <input type="text" id="opt2Input" placeholder="3-variant" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label for="opt3Input" class="block text-xs font-semibold text-slate-400 mb-1">D variant</label>
+                                <input type="text" id="opt3Input" placeholder="4-variant" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center gap-2">
+                                <label for="qCorrectSelect" class="text-xs font-semibold text-slate-400">To‘g‘ri javob:</label>
+                                <select id="qCorrectSelect" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-emerald-400 font-bold text-sm focus:outline-none focus:border-emerald-500">
+                                    <option value="0">A variant</option>
+                                    <option value="1">B variant</option>
+                                    <option value="2">C variant</option>
+                                    <option value="3">D variant</option>
+                                </select>
+                            </div>
+                            <button
+                                type="submit"
+                                class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-500/20 transition"
+                            >
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Savolni qo‘shish</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Existing Questions List -->
+                    <div id="questionsListContainer" class="space-y-4"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // ================= TELEGRAM WEB APP INIT =================
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        const STORAGE_KEY_RESULTS = "cyber_hygiene_quiz_results_v1";
+        const STORAGE_KEY_QUESTIONS = "cyber_hygiene_quiz_questions_v1";
+
+        // ================= DEFAULT SAVOLLAR BAZASI =================
+        const DEFAULT_DATA = {
+            timers: { easy: 10, medium: 15, hard: 20 },
+            easy: [
+                {
+                    q: "Kuchli parol qanday bo‘lishi kerak?",
+                    options: ["12345678", "Tug‘ilgan sana va ism", "Katta-kichik harflar, raqam va belgilar", "Faqat kompaniya nomi"],
+                    correct: 2
+                },
+                {
+                    q: "Ish joyidan uzoqlashganda kompyuterni nima qilish kerak?",
+                    options: ["Ochiq qoldirish", "Ekranni bloklash (Win + L)", "Monitorni o‘chirish", "Hamkasbga qarab turishni aytish"],
+                    correct: 1
+                },
+                {
+                    q: "Noma’lum manzildan kelgan shubhali faylni nima qilish kerak?",
+                    options: ["Ochib ko‘rish", "Hamkasblarga yuborish", "O‘chirib tashlash / IT bo‘limga xabar berish", "Fleshkaga ko‘chirib olish"],
+                    correct: 2
+                },
+                {
+                    q: "Ikki faktorli autentifikatsiya (2FA) nima uchun kerak?",
+                    options: ["Internetni tezlashtirish uchun", "Qo‘shimcha xavfsizlik qatlami uchun", "Parolni esdan chiqarish uchun", "Telegramda stiker olish uchun"],
+                    correct: 1
+                },
+                {
+                    q: "Ko‘chada topib olingan fleshkani ish kompyuteriga ulash mumkinmi?",
+                    options: ["Ha, egasini topish uchun", "Yo‘q, unda virus bo‘lishi mumkin", "Faqat antivirus o‘chiq bo‘lsa", "Farqi yo‘q"],
+                    correct: 1
+                }
+            ],
+            medium: [
+                {
+                    q: "Fishing (Phishing) hujumining asosiy maqsadi nima?",
+                    options: ["Kompyuterni jismonan buzish", "Aldov yo‘li bilan parol va ma’lumotlarni o‘g‘irlash", "Dasturlarni yangilash", "Internet tezligini pasaytirish"],
+                    correct: 1
+                },
+                {
+                    q: "Umumiy (Public) Wi-Fi tarmog‘ida qaysi amalni bajarmaslik kerak?",
+                    options: ["Yangilik o‘qish", "Ob-havo ko‘rish", "Bank ilovalariga kirish va parol kiritish", "YouTube ko‘rish"],
+                    correct: 2
+                },
+                {
+                    q: "Emailga «Parolingiz muddati tugadi, havolaga kiring» degan xat kelsa nima qilasiz?",
+                    options: ["Darhol havolaga kiraman", "Yuboruvchini tekshirib IT bo‘lim bilan bog‘lanaman", "Eski parolimni javob qilib yuboraman", "Do‘stimga yuboraman"],
+                    correct: 1
+                },
+                {
+                    q: "Brauzer manzil satridagi «https://» va qulf belgisi nimani anglatadi?",
+                    options: ["Sayt 100% halol va xavfsiz", "Ma’lumotlar shifrlangan holda uzatilishini", "Saytda virus yo‘qligini", "Sayt davlatga tegishli ekanligini"],
+                    correct: 1
+                },
+                {
+                    q: "Kompyuter va dasturlarni muntazam yangilab (Update) turish nima uchun muhim?",
+                    options: ["Dizaynini o‘zgartirish uchun", "Xavfsizlik zaifliklarini yopish uchun", "Joyni tejash uchun", "Majburiy bo‘lgani uchun"],
+                    correct: 1
+                }
+            ],
+            hard: [
+                {
+                    q: "Ransomware (tovlamachi dastur) tizimga tushganda qanday yo‘l tutish to‘g‘ri?",
+                    options: ["Hakerlarga pul to‘lash", "Kompyuterni tarmoqdan uzish va IT ga xabar berish", "Kompyuterni qayta-qayta yoqish", "Fayllarni fleshkaga ko‘chirish"],
+                    correct: 1
+                },
+                {
+                    q: "«Ijtimoiy muhandislik» (Social Engineering) deganda nima tushuniladi?",
+                    options: ["Dasturlash tilini o‘rganish", "Inson psixologiyasidan foydalanib ma’lumot olish", "Tarmoq kabellarini ulash", "Serverlarni sozlash"],
+                    correct: 1
+                },
+                {
+                    q: "Ma’lumotlarni zaxiralashda (Backup) «3-2-1 qoidasi» nimani anglatadi?",
+                    options: ["3 ta parol, 2 ta antivirus, 1 ta admin", "3 ta nusxa, 2 xil tashuvchi, 1 tasi ofisdan tashqarida", "3 kunda 2 marta, 1 soat davomida", "3 ta fleshka, 2 ta disk, 1 ta telefon"],
+                    correct: 1
+                },
+                {
+                    q: "«Tailgating» (orqadan ergashib kirish) xavfi nima?",
+                    options: ["Begona shaxsning xodim bilan himoyalangan hududga kirib olishi", "Telefonni kuzatib borish", "Internet trafikni o‘g‘irlash", "Email orqali spam yuborish"],
+                    correct: 0
+                },
+                {
+                    q: "Qaysi autentifikatsiya usuli SMS-kodga qaraganda xavfsizroq?",
+                    options: ["Oddiy 4 xonali PIN", "Autentifikator ilovalari yoki apparat kalitlari", "Elektron pochtaga keladigan kod", "Maxfiy savol-javob"],
+                    correct: 1
+                }
+            ]
+        };
+
+        // ================= LOAD QUESTIONS (URL ?data= -> localStorage -> DEFAULT) =================
+        function normalizeConfig(parsed) {
+            return {
+                timers: {
+                    easy: Number(parsed?.timers?.easy) || 10,
+                    medium: Number(parsed?.timers?.medium) || 15,
+                    hard: Number(parsed?.timers?.hard) || 20
+                },
+                easy: Array.isArray(parsed?.easy) && parsed.easy.length ? parsed.easy : [...DEFAULT_DATA.easy],
+                medium: Array.isArray(parsed?.medium) && parsed.medium.length ? parsed.medium : [...DEFAULT_DATA.medium],
+                hard: Array.isArray(parsed?.hard) && parsed.hard.length ? parsed.hard : [...DEFAULT_DATA.hard]
+            };
+        }
+
+        function loadQuizConfig() {
+            // 1. Check URL ?data=BASE64 from Telegram bot
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const encoded = params.get("data");
+                if (encoded) {
+                    const binary = atob(decodeURIComponent(encoded));
+                    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+                    const jsonText = new TextDecoder("utf-8").decode(bytes);
+                    return normalizeConfig(JSON.parse(jsonText));
+                }
+            } catch (err) {
+                console.warn("URL ma'lumotini o'qishda xatolik:", err);
+            }
+
+            // 2. Check localStorage custom questions
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY_QUESTIONS);
+                if (stored) {
+                    return normalizeConfig(JSON.parse(stored));
+                }
+            } catch (err) {
+                console.warn("localStorage savollarni o'qishda xatolik:", err);
+            }
+
+            // 3. Fallback to defaults
+            return normalizeConfig(DEFAULT_DATA);
+        }
+
+        let quizConfig = loadQuizConfig();
+        const STAGES = ["easy", "medium", "hard"];
+        const STAGE_META = {
+            easy: {
+                label: "EASY",
+                name: "Oson (Easy)",
+                badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+                warnColor: "text-emerald-400",
+                barColor: "bg-emerald-400"
+            },
+            medium: {
+                label: "MEDIUM",
+                name: "O‘rtacha (Medium)",
+                badgeClass: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+                warnColor: "text-amber-400",
+                barColor: "bg-amber-400"
+            },
+            hard: {
+                label: "HARD",
+                name: "Qiyin (Hard)",
+                badgeClass: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+                warnColor: "text-rose-400",
+                barColor: "bg-rose-500"
+            }
+        };
+
+        let questionQueue = [];
+        function rebuildQuestionQueue() {
+            questionQueue = [];
+            STAGES.forEach(stage => {
+                quizConfig[stage].forEach((item, idx) => {
+                    questionQueue.push({
+                        stage,
+                        stageIndex: idx,
+                        timeLimit: quizConfig.timers[stage],
+                        ...item
+                    });
+                });
+            });
+            const label = document.getElementById("totalQuestionsLabel");
+            if (label) label.textContent = `Jami: ${questionQueue.length} ta savol`;
+        }
+
+        // ================= STATE =================
+        let state = {
+            fullName: "",
+            currentIndex: 0,
+            timeLeft: 0,
+            timerId: null,
+            warningTimerId: null,
+            locked: false,
+            scores: { easy: 0, medium: 0, hard: 0 },
+            answers: []
+        };
+
+        // Init UI
+        document.addEventListener("DOMContentLoaded", () => {
+            rebuildQuestionQueue();
+            lucide.createIcons();
+        });
+
+        function showScreen(id) {
+            ["screen-start", "screen-quiz", "screen-warning", "screen-finish", "screen-admin-login", "screen-admin-panel"].forEach(s => {
+                document.getElementById(s).classList.add("hidden");
+            });
+            document.getElementById(id).classList.remove("hidden");
+
+            const container = document.getElementById("app-container");
+            if (id === "screen-admin-panel") {
+                container.classList.remove("max-w-lg");
+                container.classList.add("max-w-4xl");
+            } else {
+                container.classList.remove("max-w-4xl");
+                container.classList.add("max-w-lg");
+            }
+            lucide.createIcons();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastMessage").textContent = msg;
+            toast.classList.remove("-translate-y-24", "opacity-0");
+            setTimeout(() => {
+                toast.classList.add("-translate-y-24", "opacity-0");
+            }, 2500);
+        }
+
+        // ================= START QUIZ =================
+        function handleStartSubmit(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById("fullNameInput");
+            const fullName = nameInput.value.trim();
+
+            if (!fullName || fullName.length < 2) {
+                showToast("Iltimos, Ism va Familiyangizni kiriting!");
+                nameInput.focus();
+                return;
+            }
+
+            rebuildQuestionQueue();
+            state.fullName = fullName;
+            state.currentIndex = 0;
+            state.scores = { easy: 0, medium: 0, hard: 0 };
+            state.answers = [];
+
+            showScreen("screen-quiz");
+            renderQuestion();
+        }
+
+        // ================= RENDER QUESTION =================
+        function renderQuestion() {
+            clearInterval(state.timerId);
+            state.locked = false;
+
+            if (state.currentIndex >= questionQueue.length) {
+                finishQuiz();
+                return;
+            }
+
+            const qObj = questionQueue[state.currentIndex];
+            const meta = STAGE_META[qObj.stage];
+            const totalQ = questionQueue.length;
+
+            const badge = document.getElementById("stageBadge");
+            badge.textContent = meta.label;
+            badge.className = `px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider border ${meta.badgeClass}`;
+
+            document.getElementById("progressText").textContent = `Savol ${state.currentIndex + 1} / ${totalQ}`;
+            document.getElementById("overallProgressBar").style.width = `${((state.currentIndex + 1) / totalQ) * 100}%`;
+            document.getElementById("questionText").textContent = qObj.q;
+
+            document.getElementById("feedbackBanner").classList.add("hidden");
+
+            const container = document.getElementById("optionsContainer");
+            container.innerHTML = "";
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-100 font-medium text-sm sm:text-base flex items-center gap-3";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold flex items-center justify-center shrink-0 text-slate-300">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="leading-snug">${escapeHtml(optText)}</span>
+                `;
+                btn.onclick = () => handleAnswer(idx, btn);
+                container.appendChild(btn);
+            });
+
+            state.timeLeft = qObj.timeLimit;
+            updateTimerUI(qObj.timeLimit);
+            state.timerId = setInterval(() => {
+                state.timeLeft--;
+                updateTimerUI(qObj.timeLimit);
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerId);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI(totalTime) {
+            const timerText = document.getElementById("timerText");
+            const timerBar = document.getElementById("timerBar");
+            timerText.textContent = `${Math.max(0, state.timeLeft)}s`;
+            const pct = Math.max(0, (state.timeLeft / totalTime) * 100);
+            timerBar.style.width = `${pct}%`;
+
+            if (pct <= 30) {
+                timerBar.className = "timer-bar h-full bg-rose-500 rounded-full";
+                timerText.className = "font-mono font-bold text-sm text-rose-400";
+            } else if (pct <= 60) {
+                timerBar.className = "timer-bar h-full bg-amber-400 rounded-full";
+                timerText.className = "font-mono font-bold text-sm text-amber-400";
+            } else {
+                timerBar.className = "timer-bar h-full bg-emerald-400 rounded-full";
+                timerText.className = "font-mono font-bold text-sm text-white";
+            }
+        }
+
+        // ================= HANDLE ANSWER =================
+        function handleAnswer(selectedIndex, clickedBtn) {
+            if (state.locked) return;
+            state.locked = true;
+            clearInterval(state.timerId);
+
+            const qObj = questionQueue[state.currentIndex];
+            const isCorrect = selectedIndex === qObj.correct;
+            const buttons = document.querySelectorAll("#optionsContainer button");
+            buttons.forEach(b => (b.disabled = true));
+
+            const banner = document.getElementById("feedbackBanner");
+            const icon = document.getElementById("feedbackIcon");
+            const text = document.getElementById("feedbackText");
+            banner.classList.remove("hidden");
+
+            if (isCorrect) {
+                state.scores[qObj.stage]++;
+                clickedBtn.classList.add("!border-emerald-500", "!bg-emerald-500/20", "!text-emerald-300");
+                banner.className = "mt-4 p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm font-semibold flex items-center gap-2.5";
+                icon.setAttribute("data-lucide", "check-circle");
+                text.textContent = "To‘g‘ri javob!";
+            } else {
+                clickedBtn.classList.add("!border-rose-500", "!bg-rose-500/20", "!text-rose-300");
+                if (buttons[qObj.correct]) {
+                    buttons[qObj.correct].classList.add("!border-emerald-500", "!bg-emerald-500/15", "!text-emerald-300");
+                }
+                banner.className = "mt-4 p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300 text-sm font-semibold flex items-center gap-2.5";
+                icon.setAttribute("data-lucide", "x-circle");
+                text.textContent = "Noto‘g‘ri javob!";
+            }
+            lucide.createIcons();
+
+            state.answers.push({
+                stage: qObj.stage,
+                question: qObj.q,
+                selected: selectedIndex,
+                correct: qObj.correct,
+                is_correct: isCorrect,
+                timed_out: false
+            });
+
+            setTimeout(advanceNext, 850);
+        }
+
+        // ================= HANDLE TIMEOUT =================
+        function handleTimeout() {
+            if (state.locked) return;
+            state.locked = true;
+
+            const qObj = questionQueue[state.currentIndex];
+            const buttons = document.querySelectorAll("#optionsContainer button");
+            buttons.forEach(b => (b.disabled = true));
+            if (buttons[qObj.correct]) {
+                buttons[qObj.correct].classList.add("!border-emerald-500", "!bg-emerald-500/15", "!text-emerald-300");
+            }
+
+            const banner = document.getElementById("feedbackBanner");
+            const icon = document.getElementById("feedbackIcon");
+            const text = document.getElementById("feedbackText");
+            banner.className = "mt-4 p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 text-sm font-semibold flex items-center gap-2.5";
+            icon.setAttribute("data-lucide", "clock");
+            text.textContent = "Vaqt tugadi!";
+            banner.classList.remove("hidden");
+            lucide.createIcons();
+
+            state.answers.push({
+                stage: qObj.stage,
+                question: qObj.q,
+                selected: null,
+                correct: qObj.correct,
+                is_correct: false,
+                timed_out: true
+            });
+
+            setTimeout(advanceNext, 900);
+        }
+
+        // ================= ADVANCE OR 5-SEC STAGE WARNING =================
+        function advanceNext() {
+            const prevStage = questionQueue[state.currentIndex].stage;
+            state.currentIndex++;
+
+            if (state.currentIndex >= questionQueue.length) {
+                finishQuiz();
+                return;
+            }
+
+            const nextStage = questionQueue[state.currentIndex].stage;
+            if (prevStage !== nextStage) {
+                showStageWarning(nextStage);
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function showStageWarning(nextStage) {
+            clearInterval(state.warningTimerId);
+            const meta = STAGE_META[nextStage];
+            const nextTime = quizConfig.timers[nextStage];
+
+            const isHard = nextStage === "hard";
+            document.getElementById("warningTitle").textContent = `Diqqat! ${meta.name} bo‘limga o‘tmoqdasiz.`;
+            document.getElementById("warningDesc").innerHTML =
+                `Har bir savolga <span class="font-bold ${meta.warnColor}">${nextTime} soniya</span> vaqt beriladi.`;
+
+            const badge = document.getElementById("warningBadge");
+            badge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border mb-3 ${meta.badgeClass}`;
+
+            const ring = document.getElementById("warningRing");
+            ring.className = isHard
+                ? "pulse-ring absolute inset-0 rounded-full border-4 border-rose-500/50 bg-rose-500/10"
+                : "pulse-ring absolute inset-0 rounded-full border-4 border-amber-500/50 bg-amber-500/10";
+
+            const bar = document.getElementById("warningProgressBar");
+            bar.className = `warning-bar h-full rounded-full ${meta.barColor}`;
+            bar.style.width = "100%";
+
+            let countdown = 5;
+            document.getElementById("warningCountdown").textContent = countdown;
+            showScreen("screen-warning");
+
+            state.warningTimerId = setInterval(() => {
+                countdown--;
+                bar.style.width = `${Math.max(0, (countdown / 5) * 100)}%`;
+                if (countdown > 0) {
+                    document.getElementById("warningCountdown").textContent = countdown;
+                } else {
+                    clearInterval(state.warningTimerId);
+                    showScreen("screen-quiz");
+                    renderQuestion();
+                }
+            }, 1000);
+        }
+
+        // ================= FINISH & AUTO-SEND TO TELEGRAM BOT =================
+        function finishQuiz() {
+            clearInterval(state.timerId);
+            clearInterval(state.warningTimerId);
+
+            const totalQuestions = questionQueue.length;
+            const totalScore = state.scores.easy + state.scores.medium + state.scores.hard;
+            const percentage = Math.round((totalScore / totalQuestions) * 100);
+
+            document.getElementById("finishName").textContent = state.fullName;
+            document.getElementById("finishScore").textContent = `${totalScore} / ${totalQuestions}`;
+            document.getElementById("finishPercent").textContent = `${percentage}%`;
+
+            document.getElementById("breakdownEasy").textContent = `${state.scores.easy} / ${quizConfig.easy.length}`;
+            document.getElementById("breakdownMedium").textContent = `${state.scores.medium} / ${quizConfig.medium.length}`;
+            document.getElementById("breakdownHard").textContent = `${state.scores.hard} / ${quizConfig.hard.length}`;
+
+            const iconWrap = document.getElementById("resultIconWrap");
+            const pctEl = document.getElementById("finishPercent");
+            if (percentage >= 80) {
+                iconWrap.className = "w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4";
+                pctEl.className = "text-2xl font-extrabold text-emerald-400";
+            } else if (percentage >= 60) {
+                iconWrap.className = "w-20 h-20 rounded-full bg-amber-500/15 border-2 border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto mb-4";
+                pctEl.className = "text-2xl font-extrabold text-amber-400";
+            } else {
+                iconWrap.className = "w-20 h-20 rounded-full bg-rose-500/15 border-2 border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto mb-4";
+                pctEl.className = "text-2xl font-extrabold text-rose-400";
+            }
+
+            const resultPayload = {
+                full_name: state.fullName,
+                total_score: totalScore,
+                total_questions: totalQuestions,
+                percentage: percentage,
+                breakdown: {
+                    easy: state.scores.easy,
+                    medium: state.scores.medium,
+                    hard: state.scores.hard
+                },
+                completed_at: new Date().toISOString(),
+                answers: state.answers
+            };
+
+            saveResultToLocalStorage(resultPayload);
+
+            const statusText = document.getElementById("sendStatusText");
+            const statusBox = document.getElementById("sendStatusBox");
+
+            if (tg && typeof tg.sendData === "function" && tg.initData) {
+                try {
+                    tg.sendData(JSON.stringify(resultPayload));
+                    statusText.textContent = "Natijangiz botga (adminga) yuborildi!";
+                } catch (e) {
+                    statusText.textContent = "Natijani botga yuborishda xatolik yuz berdi.";
+                    statusBox.className = "p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 mb-5";
+                }
+            } else {
+                console.log("Telegram Preview Payload:", resultPayload);
+                statusText.textContent = "Natija saqlandi! Telegram orqali kirilganda botga avtomatik yuboriladi.";
+            }
+
+            showScreen("screen-finish");
+        }
+
+        function closeWebApp() {
+            if (tg && typeof tg.close === "function") {
+                tg.close();
+            } else {
+                showScreen("screen-start");
+            }
+        }
+
+        // ================= ADMIN PANEL: AUTH & TABS =================
+        function openAdminLogin() {
+            clearInterval(state.timerId);
+            clearInterval(state.warningTimerId);
+            document.getElementById("adminLoginInput").value = "";
+            document.getElementById("adminPasswordInput").value = "";
+            document.getElementById("adminLoginError").classList.add("hidden");
+            showScreen("screen-admin-login");
+            setTimeout(() => document.getElementById("adminLoginInput").focus(), 100);
+        }
+
+        function backToStart() {
+            hideClearConfirm();
+            rebuildQuestionQueue();
+            showScreen("screen-start");
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const login = document.getElementById("adminLoginInput").value.trim();
+            const password = document.getElementById("adminPasswordInput").value.trim();
+            const errorBox = document.getElementById("adminLoginError");
+
+            if (login === "admin" && password === "admin") {
+                errorBox.classList.add("hidden");
+                switchAdminTab("results");
+                showScreen("screen-admin-panel");
+            } else {
+                errorBox.classList.remove("hidden");
+                lucide.createIcons();
+            }
+        }
+
+        function switchAdminTab(tab) {
+            const resultsTab = document.getElementById("adminTabResults");
+            const questionsTab = document.getElementById("adminTabQuestions");
+            const btnResults = document.getElementById("tabBtnResults");
+            const btnQuestions = document.getElementById("tabBtnQuestions");
+
+            if (tab === "results") {
+                resultsTab.classList.remove("hidden");
+                questionsTab.classList.add("hidden");
+                btnResults.className = "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+                btnQuestions.className = "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
+                renderAdminResults();
+            } else {
+                resultsTab.classList.add("hidden");
+                questionsTab.classList.remove("hidden");
+                btnQuestions.className = "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+                btnResults.className = "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
+                renderQuestionsManager();
+            }
+            lucide.createIcons();
+        }
+
+        // ================= ADMIN TAB 1: RESULTS =================
+        function getStoredResults() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_RESULTS);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveResultToLocalStorage(payload) {
+            try {
+                const results = getStoredResults();
+                results.unshift({
+                    full_name: payload.full_name,
+                    easy: payload.breakdown.easy,
+                    easy_total: quizConfig.easy.length,
+                    medium: payload.breakdown.medium,
+                    medium_total: quizConfig.medium.length,
+                    hard: payload.breakdown.hard,
+                    hard_total: quizConfig.hard.length,
+                    total_score: payload.total_score,
+                    total_questions: payload.total_questions,
+                    percentage: payload.percentage,
+                    completed_at: payload.completed_at
+                });
+                localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(results));
+            } catch (e) {
+                console.warn("localStorage saqlashda xatolik:", e);
+            }
+        }
+
+        function formatDateUz(isoStr) {
+            try {
+                const d = new Date(isoStr);
+                const pad = n => String(n).padStart(2, "0");
+                return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            } catch {
+                return isoStr || "-";
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function renderAdminResults() {
+            const results = getStoredResults();
+            const tbody = document.getElementById("adminResultsBody");
+
+            const totalUsers = results.length;
+            const avgPercent = totalUsers
+                ? Math.round(results.reduce((acc, r) => acc + (Number(r.percentage) || 0), 0) / totalUsers)
+                : 0;
+            const maxRecord = totalUsers
+                ? results.reduce((best, r) => ((r.total_score || 0) > (best.total_score || 0) ? r : best), results[0])
+                : null;
+
+            document.getElementById("statTotalUsers").textContent = totalUsers;
+            document.getElementById("statAvgPercent").textContent = `${avgPercent}%`;
+            document.getElementById("statMaxScore").textContent = maxRecord
+                ? `${maxRecord.total_score}/${maxRecord.total_questions}`
+                : "0";
+
+            if (totalUsers === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-8 px-4 text-center text-slate-400">
+                            Hozircha hech qanday natija saqlanmagan.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = results.map((r, idx) => {
+                const pctColor = r.percentage >= 80
+                    ? "text-emerald-400"
+                    : r.percentage >= 60
+                        ? "text-amber-400"
+                        : "text-rose-400";
+                return `
+                    <tr class="hover:bg-slate-900/50 transition">
+                        <td class="py-3 px-3 text-slate-400 font-mono text-xs">${idx + 1}</td>
+                        <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${escapeHtml(r.full_name)}</td>
+                        <td class="py-3 px-3 text-center text-emerald-300 font-mono">${r.easy}/${r.easy_total ?? 5}</td>
+                        <td class="py-3 px-3 text-center text-amber-300 font-mono">${r.medium}/${r.medium_total ?? 5}</td>
+                        <td class="py-3 px-3 text-center text-rose-300 font-mono">${r.hard}/${r.hard_total ?? 5}</td>
+                        <td class="py-3 px-3 text-center font-bold text-white font-mono">${r.total_score}/${r.total_questions}</td>
+                        <td class="py-3 px-3 text-center font-extrabold ${pctColor}">${r.percentage}%</td>
+                        <td class="py-3 px-3 text-slate-400 text-xs whitespace-nowrap">${formatDateUz(r.completed_at)}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function exportResultsCSV() {
+            const results = getStoredResults();
+            if (!results.length) {
+                showToast("Eksport qilish uchun natijalar mavjud emas!");
+                return;
+            }
+
+            const header = ["#", "Ism Familiya", "Easy", "Medium", "Hard", "Jami ball", "Jami savol", "Foiz", "Sana/Vaqt"];
+            const rows = results.map((r, idx) => [
+                idx + 1,
+                `"${String(r.full_name).replace(/"/g, '""')}"`,
+                r.easy,
+                r.medium,
+                r.hard,
+                r.total_score,
+                r.total_questions,
+                `${r.percentage}%`,
+                formatDateUz(r.completed_at)
+            ]);
+
+            const csvContent = "\uFEFF" + [header.join(";"), ...rows.map(row => row.join(";"))].join("\r\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `kiber_gigiyena_natijalar_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function showClearConfirm() {
+            document.getElementById("clearConfirmBox").classList.remove("hidden");
+        }
+
+        function hideClearConfirm() {
+            document.getElementById("clearConfirmBox").classList.add("hidden");
+        }
+
+        function clearAllResults() {
+            try {
+                localStorage.removeItem(STORAGE_KEY_RESULTS);
+            } catch (e) {
+                console.warn("localStorage tozalashda xatolik:", e);
+            }
+            hideClearConfirm();
+            renderAdminResults();
+            showToast("Barcha natijalar tozalandi!");
+        }
+
+        // ================= ADMIN TAB 2: QUESTION MANAGER =================
+        function saveQuestionsToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(quizConfig));
+            } catch (e) {
+                console.warn("Savollarni saqlashda xatolik:", e);
+            }
+            rebuildQuestionQueue();
+        }
+
+        function handleAddQuestion(event) {
+            event.preventDefault();
+            const level = document.getElementById("qLevelSelect").value;
+            const qText = document.getElementById("qTextInput").value.trim();
+            const opt0 = document.getElementById("opt0Input").value.trim();
+            const opt1 = document.getElementById("opt1Input").value.trim();
+            const opt2 = document.getElementById("opt2Input").value.trim();
+            const opt3 = document.getElementById("opt3Input").value.trim();
+            const correct = Number(document.getElementById("qCorrectSelect").value);
+
+            if (!qText || !opt0 || !opt1 || !opt2 || !opt3) {
+                showToast("Iltimos, savol va barcha 4 ta variantni to‘ldiring!");
+                return;
+            }
+
+            quizConfig[level].push({
+                q: qText,
+                options: [opt0, opt1, opt2, opt3],
+                correct
+            });
+
+            saveQuestionsToLocalStorage();
+            renderQuestionsManager();
+
+            // Clear inputs
+            document.getElementById("qTextInput").value = "";
+            document.getElementById("opt0Input").value = "";
+            document.getElementById("opt1Input").value = "";
+            document.getElementById("opt2Input").value = "";
+            document.getElementById("opt3Input").value = "";
+            showToast("Yangi savol muvaffaqiyatli qo‘shildi!");
+        }
+
+        function deleteQuestion(stage, index) {
+            if (quizConfig[stage].length <= 1) {
+                showToast("Har bir darajada kamida 1 ta savol qolishi kerak!");
+                return;
+            }
+            quizConfig[stage].splice(index, 1);
+            saveQuestionsToLocalStorage();
+            renderQuestionsManager();
+            showToast("Savol o‘chirildi!");
+        }
+
+        function renderQuestionsManager() {
+            const container = document.getElementById("questionsListContainer");
+            const stageColors = {
+                easy: { title: "Easy (10s)", badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+                medium: { title: "Medium (15s)", badge: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
+                hard: { title: "Hard (20s)", badge: "bg-rose-500/15 text-rose-400 border-rose-500/30" }
+            };
+
+            container.innerHTML = STAGES.map(stage => {
+                const list = quizConfig[stage];
+                const meta = stageColors[stage];
+                const itemsHtml = list.map((item, idx) => `
+                    <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-white mb-1.5">${idx + 1}. ${escapeHtml(item.q)}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
+                                ${item.options.map((opt, oIdx) => `
+                                    <span class="px-2 py-1 rounded-lg ${oIdx === item.correct ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold' : 'text-slate-400 bg-slate-900/60'}">
+                                        ${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}
+                                    </span>
+                                `).join("")}
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="deleteQuestion('${stage}', ${idx})"
+                            class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 shrink-0 transition"
+                            title="Savolni o‘chirish"
+                        >
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join("");
+
+                return `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase border ${meta.badge}">
+                                ${meta.title} — ${list.length} ta savol
+                            </span>
+                        </div>
+                        <div class="space-y-2">${itemsHtml}</div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function exportQuestionsJSON() {
+            const blob = new Blob([JSON.stringify(quizConfig, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `kiber_gigiyena_savollar_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Savollar JSON faylga eksport qilindi!");
+        }
+
+        function handleImportQuestionsJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result));
+                    if (!parsed || (!Array.isArray(parsed.easy) && !Array.isArray(parsed.medium) && !Array.isArray(parsed.hard))) {
+                        showToast("Noto‘g‘ri JSON format!");
+                        return;
+                    }
+                    quizConfig = normalizeConfig(parsed);
+                    saveQuestionsToLocalStorage();
+                    renderQuestionsManager();
+                    showToast("Savollar JSON fayldan muvaffaqiyatli yuklandi!");
+                } catch (e) {
+                    showToast("JSON faylni o‘qishda xatolik!");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+    </script>
+</body>
+</html>
